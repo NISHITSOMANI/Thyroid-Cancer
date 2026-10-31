@@ -75,12 +75,12 @@ def load_uci_ann(train_path: str, test_path: Optional[str] = None) -> Tuple[pd.D
     Parse UCI ANN space-delimited .data files (ann-train.data & ann-test.data).
     """
     cols = FEATURE_NAMES + ["Class"]
-    train_df = pd.read_csv(train_path, delim_whitespace=True, header=None, names=cols)
+    train_df = pd.read_csv(train_path, sep=r"\s+", engine="python", header=None, names=cols)
     train_df["Class"] = train_df["Class"].astype(int)
 
     test_df = None
     if test_path and os.path.exists(test_path):
-        test_df = pd.read_csv(test_path, delim_whitespace=True, header=None, names=cols)
+        test_df = pd.read_csv(test_path, sep=r"\s+", engine="python", header=None, names=cols)
         test_df["Class"] = test_df["Class"].astype(int)
 
     return train_df, test_df
