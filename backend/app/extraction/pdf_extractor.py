@@ -148,7 +148,6 @@ class PDFExtractor:
                                     clean_num_str = re.sub(r"[^\d.]", "", raw_val)
                                     if clean_num_str:
                                         num_val = float(clean_num_str)
-                                raid = True
                                 except ValueError:
                                     num_val = None
 
