@@ -1,0 +1,21 @@
+================================================================================
+                     QUEST DIAGNOSTICS ENDOCRINOLOGY CENTER                                                 
+                      COMPREHENSIVE THYROID PANEL                               
+================================================================================
+Patient ID:    PAT-588810           Report No:     THY-006             
+Patient Name:  Anonymous Subject 06      Age / Sex:     46 Y / Female  
+Collection:    01-Nov-2026 08:30 AM             Status:        Final Verified    
+--------------------------------------------------------------------------------
+TEST NAME                      VALUE       UNIT        REFERENCE RANGE   FLAG   
+--------------------------------------------------------------------------------
+Thyroid Stimulating Hormone (TSH)  8.825      mIU/L       0.40 - 4.00       HIGH
+Total Thyroxine (TT4)              4.21       ug/dL       4.8 - 11.6        LOW
+Total Triiodothyronine (T3)        0.73       ng/mL       0.8 - 2.0         LOW
+T4 Uptake (T4U)                    0.78       ratio       0.8 - 1.3         LOW
+Free Thyroxine Index (FTI)         3.32       index       5.0 - 12.0        LOW
+--------------------------------------------------------------------------------
+Clinical Category Target: Hypothyroid                                 
+Methodology: Electrochemiluminescence Immunoassay (ECLIA)                       
+Reviewing Pathologist: Dr. E. Vance, MD (FCAP)                                  
+Disclaimer: Not a stand-alone diagnostic document. Interpret clinically.        
+================================================================================

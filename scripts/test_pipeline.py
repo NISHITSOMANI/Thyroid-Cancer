@@ -49,8 +49,8 @@ def test_pipeline():
         print("Please ensure the backend is running via: python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000")
         return
 
-    print(f"{'Report File':<32} {'Extracted':<12} {'Predicted Class':<18} {'Normal %':<10} {'Hypo %':<10} {'Hyper %':<10}")
-    print("-" * 97)
+    print(f"{'Report File':<38} {'Extracted':<12} {'Predicted Class':<28} {'Normal %':<10} {'Hypo %':<10} {'Hyper %':<10}")
+    print("-" * 110)
 
     for pdf_path in pdf_files:
         fname = os.path.basename(pdf_path)
@@ -58,7 +58,7 @@ def test_pipeline():
             upload_res = requests.post(f"{API_BASE}/reports", files={"file": (fname, f, "application/pdf")})
 
         if upload_res.status_code != 200:
-            print(f"{fname:<32} Failed upload: {upload_res.text}")
+            print(f"{fname:<38} Failed upload: {upload_res.text}")
             continue
 
         upload_data = upload_res.json()
@@ -73,7 +73,7 @@ def test_pipeline():
         screen_res = requests.post(f"{API_BASE}/reports/{report_id}/screenings", json=screen_payload)
         
         if screen_res.status_code != 200:
-            print(f"{fname:<32} Screening error: {screen_res.text}")
+            print(f"{fname:<38} Screening error: {screen_res.text}")
             continue
 
         result = screen_res.json()
@@ -83,9 +83,9 @@ def test_pipeline():
         hypo_p = f"{probs.get('Hypothyroid', 0)*100:.1f}%"
         hyper_p = f"{probs.get('Hyperthyroid', 0)*100:.1f}%"
 
-        print(f"{fname:<32} {measurements_found} tests     {pred_class:<18} {norm_p:<10} {hypo_p:<10} {hyper_p:<10}")
+        print(f"{fname:<38} {measurements_found} tests     {pred_class:<28} {norm_p:<10} {hypo_p:<10} {hyper_p:<10}")
 
-    print("-" * 97)
+    print("-" * 110)
     print("Test execution complete!\n")
 
 

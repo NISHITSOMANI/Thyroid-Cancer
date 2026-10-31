@@ -1,0 +1,21 @@
+================================================================================
+                     METROPOLIS CLINICAL PATHOLOGY LABS                                                 
+                      COMPREHENSIVE THYROID PANEL                               
+================================================================================
+Patient ID:    PAT-420181           Report No:     THY-015             
+Patient Name:  Anonymous Subject 15      Age / Sex:     23 Y / Female  
+Collection:    01-Nov-2026 08:30 AM             Status:        Final Verified    
+--------------------------------------------------------------------------------
+TEST NAME                      VALUE       UNIT        REFERENCE RANGE   FLAG   
+--------------------------------------------------------------------------------
+Thyroid Stimulating Hormone (TSH)  4.243      mIU/L       0.40 - 4.00       HIGH
+Total Thyroxine (TT4)              7.67       ug/dL       4.8 - 11.6        NORMAL
+Total Triiodothyronine (T3)        0.93       ng/mL       0.8 - 2.0         NORMAL
+T4 Uptake (T4U)                    0.94       ratio       0.8 - 1.3         NORMAL
+Free Thyroxine Index (FTI)         9.16       index       5.0 - 12.0        NORMAL
+--------------------------------------------------------------------------------
+Clinical Category Target: Normal_Elderly                                 
+Methodology: Electrochemiluminescence Immunoassay (ECLIA)                       
+Reviewing Pathologist: Dr. E. Vance, MD (FCAP)                                  
+Disclaimer: Not a stand-alone diagnostic document. Interpret clinically.        
+================================================================================

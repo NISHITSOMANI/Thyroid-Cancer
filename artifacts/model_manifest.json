@@ -1,0 +1,205 @@
+{
+  "active_model_name": "Gradient_Boosting",
+  "model_filename": "thyroscreen_model_v1793477906.joblib",
+  "model_format": "scikit-learn",
+  "sha256": "08b659eef24fb93080bdd58a838a3501b894cbd1978db13d13fe4ed75c177fa5",
+  "scaler_filename": "scaler.joblib",
+  "schema_version": "1.0",
+  "feature_names": [
+    "Age",
+    "Sex",
+    "On_thyroxine",
+    "Query_on_thyroxine",
+    "On_antithyroid_medication",
+    "Sick",
+    "Pregnant",
+    "Thyroid_surgery",
+    "I131_treatment",
+    "Query_hypothyroid",
+    "Query_hyperthyroid",
+    "Lithium",
+    "Goitre",
+    "Tumor",
+    "Hypopituitary",
+    "Psych",
+    "TSH",
+    "T3",
+    "TT4",
+    "T4U",
+    "FTI"
+  ],
+  "class_mapping": {
+    "1": "Hypothyroid",
+    "2": "Hypothyroid (Subclinical)",
+    "3": "Normal"
+  },
+  "promoted_at": "2026-10-31T20:18:26Z",
+  "val_metrics": {
+    "macro_f1": 0.9881867678600891,
+    "weighted_f1": 0.9982628319971923,
+    "balanced_accuracy": 0.9993626513702996,
+    "accuracy": 0.9982332155477032,
+    "confusion_matrix": [
+      [
+        14,
+        0,
+        0
+      ],
+      [
+        0,
+        29,
+        0
+      ],
+      [
+        1,
+        0,
+        522
+      ]
+    ],
+    "per_class": {
+      "1": {
+        "name": "Hypothyroid",
+        "precision": 0.9333333333333333,
+        "recall": 1.0,
+        "f1_score": 0.9655172413793104,
+        "support": 14
+      },
+      "2": {
+        "name": "Hypothyroid (Subclinical)",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 29
+      },
+      "3": {
+        "name": "Normal",
+        "precision": 1.0,
+        "recall": 0.9980879541108987,
+        "f1_score": 0.999043062200957,
+        "support": 523
+      }
+    },
+    "log_loss": 0.01000028989272192,
+    "roc_auc_ovr": 0.9998692674259183
+  },
+  "test_metrics": {
+    "macro_f1": 0.9676799406495582,
+    "weighted_f1": 0.9937145067239235,
+    "balanced_accuracy": 0.9976924690581078,
+    "accuracy": 0.9935822637106184,
+    "confusion_matrix": [
+      [
+        73,
+        0,
+        0
+      ],
+      [
+        0,
+        177,
+        0
+      ],
+      [
+        9,
+        13,
+        3156
+      ]
+    ],
+    "per_class": {
+      "1": {
+        "name": "Hypothyroid",
+        "precision": 0.8902439024390244,
+        "recall": 1.0,
+        "f1_score": 0.9419354838709677,
+        "support": 73
+      },
+      "2": {
+        "name": "Hypothyroid (Subclinical)",
+        "precision": 0.9315789473684211,
+        "recall": 1.0,
+        "f1_score": 0.9645776566757494,
+        "support": 177
+      },
+      "3": {
+        "name": "Normal",
+        "precision": 1.0,
+        "recall": 0.9930774071743235,
+        "f1_score": 0.9965266814019577,
+        "support": 3178
+      }
+    },
+    "log_loss": 0.03251508792739805,
+    "roc_auc_ovr": 0.9989653284386492
+  },
+  "provenance": {
+    "source": "UCI ANN Thyroid",
+    "train_fingerprint": "3da53a156bda36cb0c97e9f4b6b111c9226c54c4aa00230de5604b787c47e3a6",
+    "test_fingerprint": "c649ea19416e78c7996cfaaa2a9e281cb597d4b075aaa68c494fc3e4ee3aa30b",
+    "counts": {
+      "train": 3206,
+      "val": 566,
+      "test": 3428,
+      "total": 7200
+    },
+    "class_counts_train": {
+      "3": 2965,
+      "2": 162,
+      "1": 79
+    },
+    "class_counts_test": {
+      "3": 3178,
+      "2": 177,
+      "1": 73
+    }
+  },
+  "leaderboard": [
+    {
+      "model_name": "Gradient_Boosting",
+      "val_macro_f1": 0.9881867678600891,
+      "val_balanced_accuracy": 0.9993626513702996,
+      "test_macro_f1": 0.9676799406495582,
+      "test_balanced_accuracy": 0.9976924690581078,
+      "duration_seconds": 0.8585264682769775
+    },
+    {
+      "model_name": "Random_Forest",
+      "val_macro_f1": 0.9708327139724559,
+      "val_balanced_accuracy": 0.9974506054811982,
+      "test_macro_f1": 0.9518866320802141,
+      "test_balanced_accuracy": 0.9961191525068177,
+      "duration_seconds": 0.14292263984680176
+    },
+    {
+      "model_name": "Logistic_Regression",
+      "val_macro_f1": 0.9085023500454922,
+      "val_balanced_accuracy": 0.9802202149403311,
+      "test_macro_f1": 0.8268743959010058,
+      "test_balanced_accuracy": 0.9412578158273363,
+      "duration_seconds": 0.03814244270324707
+    },
+    {
+      "model_name": "Scikit_MLP",
+      "val_macro_f1": 0.8517979318413289,
+      "val_balanced_accuracy": 0.7900030454589695,
+      "test_macro_f1": 0.8350001419648004,
+      "test_balanced_accuracy": 0.809716148415878,
+      "duration_seconds": 0.5344462394714355
+    },
+    {
+      "model_name": "PyTorch_GPU_MLP",
+      "val_macro_f1": 0.7695670103092783,
+      "val_balanced_accuracy": 0.9470561086569526,
+      "test_macro_f1": 0.6889773187551457,
+      "test_balanced_accuracy": 0.9206329967589427,
+      "duration_seconds": 11.106529235839844
+    },
+    {
+      "model_name": "Majority_Baseline",
+      "val_macro_f1": 0.320171411080502,
+      "val_balanced_accuracy": 0.3333333333333333,
+      "test_macro_f1": 0.3207185387021899,
+      "test_balanced_accuracy": 0.3333333333333333,
+      "duration_seconds": 0.0011713504791259766
+    }
+  ],
+  "learning_curves": []
+}

@@ -59,19 +59,19 @@ BINARY_FEATURES: List[str] = [
 ]
 
 # Clinical Target Mapping
-# In KEEL / UCI ANN:
-# 1: Hyperthyroid (Overactive thyroid)
-# 2: Hypothyroid (Underactive thyroid / subnormal functioning)
+# In KEEL / UCI ANN (Quinlan's Garvan Institute hypothyroid study):
+# 1: Primary (Overt) Hypothyroid (Very high TSH, Low TT4 / FTI)
+# 2: Compensated (Subclinical) Hypothyroid (Elevated TSH, Normal TT4 / FTI)
 # 3: Normal (Euthyroid / Negative)
 CLASS_MAPPING: Dict[int, str] = {
-    1: "Hyperthyroid",
-    2: "Hypothyroid",
+    1: "Hypothyroid",
+    2: "Hypothyroid (Subclinical)",
     3: "Normal",
 }
 
 CLASS_DESCRIPTIONS: Dict[int, str] = {
-    1: "Hyperthyroid: Elevated thyroid hormone output (overactive).",
-    2: "Hypothyroid: Deficient thyroid hormone activity (underactive / subnormal).",
+    1: "Hypothyroid (Primary / Overt): Significantly elevated TSH accompanied by low thyroid hormone output (low TT4/FTI).",
+    2: "Hypothyroid (Subclinical): Mildly elevated TSH with maintained thyroid hormone output (normal TT4/FTI).",
     3: "Normal (Euthyroid): Thyroid hormone regulation appears balanced within reference bounds.",
 }
 

@@ -44,8 +44,8 @@ LAB_SYNONYMS: Dict[str, List[str]] = {
     ],
     "FT4": [
         r"\bft4\b",
-        r"\bfree\s+t4\b",
-        r"\bfree\s+thyroxine\b"
+        r"\bfree\s+t4\b(?!\s+index)",
+        r"\bfree\s+thyroxine\b(?!\s+index)"
     ],
     "T4U": [
         r"\bt4u\b",
@@ -118,7 +118,7 @@ class PDFExtractor:
         # Number pattern: matches ints, decimals e.g., 2.1, 0.05, 14.2
         num_pattern = r"([<>]?\s*\d+(?:\.\d+)?)"
         # Unit pattern: mIU/L, uIU/mL, ng/dL, ug/dL, pmol/L, nmol/L, %
-        unit_pattern = r"(mIU\/L|uIU\/mL|µIU\/mL|ng\/dL|ug\/dL|µg\/dL|pmol\/L|nmol\/L|mg\/dL|%)?"
+        unit_pattern = r"(mIU\/L|uIU\/mL|µIU\/mL|ng\/dL|ng\/mL|ug\/dL|µg\/dL|pmol\/L|nmol\/L|mg\/dL|ratio|index|%)?"
         # Range pattern: e.g. (0.4 - 4.0) or 0.4 - 4.0 or 0.35 to 4.94
         range_pattern = r"(?:[\(\[]\s*(\d+(?:\.\d+)?)\s*[-–toTO]+\s*(\d+(?:\.\d+)?)\s*[\)\]])?"
 

@@ -813,7 +813,8 @@
 
       title.textContent = data.predicted_class_name;
       badge.textContent = data.predicted_class_name;
-      badge.className = `pred-badge pred-${data.predicted_class_name}`;
+      const baseClass = (data.predicted_class_name || "").includes("Hyper") ? "pred-Hyperthyroid" : ((data.predicted_class_name || "").includes("Hypo") ? "pred-Hypothyroid" : "pred-Normal");
+      badge.className = `pred-badge ${baseClass}`;
       desc.textContent = data.description || "Statistical screening probability based on verified inputs.";
 
       const probs = data.probabilities || {};

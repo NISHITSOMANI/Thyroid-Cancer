@@ -1,0 +1,43 @@
+%PDF-1.4
+1 0 obj <</Type /Catalog /Pages 2 0 R>> endobj
+2 0 obj <</Type /Pages /Kids [3 0 R] /Count 1>> endobj
+3 0 obj <</Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R>> endobj
+4 0 obj <</Type /Font /Subtype /Type1 /BaseFont /Courier>> endobj
+5 0 obj <</Length 1828>> stream
+BT /F1 9 Tf 36 750 Td 12 TL
+(================================================================================) '
+(                     LAL PATHLABS CLINICAL REFERENCE LABORATORY                                                 ) '
+(                      COMPREHENSIVE THYROID PANEL                               ) '
+(================================================================================) '
+(Patient ID:    PAT-860813           Report No:     THY-007             ) '
+(Patient Name:  Anonymous Subject 07      Age / Sex:     64 Y / Male  ) '
+(Collection:    01-Nov-2026 08:30 AM             Status:        Final Verified    ) '
+(--------------------------------------------------------------------------------) '
+(TEST NAME                      VALUE       UNIT        REFERENCE RANGE   FLAG   ) '
+(--------------------------------------------------------------------------------) '
+(Thyroid Stimulating Hormone \(TSH\)  59.598     mIU/L       0.40 - 4.00       HIGH) '
+(Total Thyroxine \(TT4\)              1.72       ug/dL       4.8 - 11.6        LOW) '
+(Total Triiodothyronine \(T3\)        0.30       ng/mL       0.8 - 2.0         LOW) '
+(T4 Uptake \(T4U\)                    0.69       ratio       0.8 - 1.3         LOW) '
+(Free Thyroxine Index \(FTI\)         1.58       index       5.0 - 12.0        LOW) '
+(--------------------------------------------------------------------------------) '
+(Clinical Category Target: Hypothyroid                                 ) '
+(Methodology: Electrochemiluminescence Immunoassay \(ECLIA\)                       ) '
+(Reviewing Pathologist: Dr. E. Vance, MD \(FCAP\)                                  ) '
+(Disclaimer: Not a stand-alone diagnostic document. Interpret clinically.        ) '
+(================================================================================) '
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000010 00000 n 
+0000000060 00000 n 
+0000000117 00000 n 
+0000000228 00000 n 
+0000000295 00000 n 
+trailer <</Size 6 /Root 1 0 R>>
+startxref
+2179
+%%EOF

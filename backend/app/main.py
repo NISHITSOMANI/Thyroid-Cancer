@@ -203,7 +203,7 @@ def create_screening(report_id: str, payload: ScreeningRequest):
         }
 
     # 3. Model Inference
-    prediction_result = inference_engine.predict(feature_vector)
+    prediction_result = inference_engine.predict(feature_vector, measurements=measurements)
 
     # 4. Record audit in DB
     screening_id = record_screening(

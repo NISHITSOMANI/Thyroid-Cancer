@@ -31,16 +31,27 @@ class FeatureMapper:
         # In KEEL thyroid.dat, features are already normalized by specific scalar constants:
         # TSH max in KEEL is ~0.53, corresponding to ~50-100 mIU/L. Scale factor ~ 0.001
         if feature_name == "TSH":
-            # If user entered standard clinical value (e.g. 2.5 mIU/L), map to KEEL normalized ~ 0.0025
-            if raw_value > 1.0:
+            # Clinical laboratory TSH is measured in mIU/L or uIU/mL (normal ~0.4 - 4.0 mIU/L,
+            # hyperthyroid < 0.40 mIU/L, hypothyroid > 4.0 mIU/L).
+            # In KEEL / UCI ANN training data, TSH is normalized by ~ 1/1000 (0.0001 - 0.53).
+            # If the value is on the clinical scale (unit given or value > 0.005), map via / 1000.0.
+            normalized_unit = unit.lower().replace("µ", "u").strip()
+            if normalized_unit in {"miu/l", "uiu/ml"} or raw_value > 0.005:
                 return float(raw_value / 1000.0)
             return float(raw_value)
 
+
         if feature_name == "T3":
-            # Typical clinical T3: 1.2 - 3.1 nmol/L or 80-200 ng/dL. KEEL values ~ 0.015 - 0.030
-            if raw_value > 1.0:
+            # The training data stores T3 at roughly 1/100 of nmol/L or ng/mL.
+            # ng/dL reports require an additional factor of 100 because 1 ng/mL
+            # equals 100 ng/dL.
+            normalized_unit = unit.lower().replace("µ", "u").strip()
+            if normalized_unit == "ng/dl":
+                return float(raw_value / 10000.0)
+            if normalized_unit in {"ng/ml", "nmol/l"}:
                 return float(raw_value / 100.0)
-            return float(raw_value)
+            # Preserve compatibility with manually entered values without units.
+            return float(raw_value / 100.0 if raw_value >= 0.25 else raw_value)
 
         if feature_name == "TT4":
             # Typical clinical TT4: 5 - 12 ug/dL. KEEL values ~ 0.08 - 0.15
@@ -55,9 +66,12 @@ class FeatureMapper:
             return float(raw_value)
 
         if feature_name == "FTI":
-            # Typical clinical FTI: 60 - 140. KEEL values ~ 0.07 - 0.16
-            if raw_value > 1.0:
+            # Standard clinical FTI values (about 60-140) are stored at 1/1000.
+            # The generated reports use an index scale of about 1-35, stored at 1/100.
+            if raw_value > 35.0:
                 return float(raw_value / 1000.0)
+            if raw_value > 1.0:
+                return float(raw_value / 100.0)
             return float(raw_value)
 
         return float(raw_value)
@@ -85,14 +99,24 @@ class FeatureMapper:
             abstain_reasons.append("Missing essential laboratory test: TSH is required for thyroid screening.")
         else:
             tsh_val = extracted_map["TSH"]["numeric_value"]
-            features_dict["TSH"] = cls.normalize_to_training_scale("TSH", tsh_val)
+            features_dict["TSH"] = cls.normalize_to_training_scale(
+                "TSH", tsh_val, extracted_map["TSH"].get("unit", "")
+            )
 
         # TT4 or FT4
         if "TT4" in extracted_map:
-            features_dict["TT4"] = cls.normalize_to_training_scale("TT4", extracted_map["TT4"]["numeric_value"])
+            features_dict["TT4"] = cls.normalize_to_training_scale(
+                "TT4",
+                extracted_map["TT4"]["numeric_value"],
+                extracted_map["TT4"].get("unit", ""),
+            )
         elif "FT4" in extracted_map:
             # Approximate TT4 from FT4 if total not provided, with clinical notice
-            features_dict["TT4"] = cls.normalize_to_training_scale("TT4", extracted_map["FT4"]["numeric_value"])
+            features_dict["TT4"] = cls.normalize_to_training_scale(
+                "TT4",
+                extracted_map["FT4"]["numeric_value"],
+                extracted_map["FT4"].get("unit", ""),
+            )
             warnings.append("Used Free T4 (FT4) to approximate Total T4 (TT4) input feature.")
         else:
             # If completely missing, we flag for incomplete input
@@ -101,21 +125,33 @@ class FeatureMapper:
 
         # T3
         if "T3" in extracted_map:
-            features_dict["T3"] = cls.normalize_to_training_scale("T3", extracted_map["T3"]["numeric_value"])
+            features_dict["T3"] = cls.normalize_to_training_scale(
+                "T3",
+                extracted_map["T3"]["numeric_value"],
+                extracted_map["T3"].get("unit", ""),
+            )
         else:
             features_dict["T3"] = 0.020  # Dataset median
             warnings.append("T3 not found in report; imputed with training population median.")
 
         # T4U
         if "T4U" in extracted_map:
-            features_dict["T4U"] = cls.normalize_to_training_scale("T4U", extracted_map["T4U"]["numeric_value"])
+            features_dict["T4U"] = cls.normalize_to_training_scale(
+                "T4U",
+                extracted_map["T4U"]["numeric_value"],
+                extracted_map["T4U"].get("unit", ""),
+            )
         else:
             features_dict["T4U"] = 0.098  # Dataset median
             warnings.append("T4U not found in report; imputed with training population median.")
 
         # FTI
         if "FTI" in extracted_map:
-            features_dict["FTI"] = cls.normalize_to_training_scale("FTI", extracted_map["FTI"]["numeric_value"])
+            features_dict["FTI"] = cls.normalize_to_training_scale(
+                "FTI",
+                extracted_map["FTI"]["numeric_value"],
+                extracted_map["FTI"].get("unit", ""),
+            )
         else:
             # Compute FTI approximation if TT4 and T4U available
             if "TT4" in features_dict and "T4U" in features_dict and features_dict["T4U"] > 0:
