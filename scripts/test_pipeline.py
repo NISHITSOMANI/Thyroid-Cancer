@@ -49,8 +49,8 @@ def test_pipeline():
         print("Please ensure the backend is running via: python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000")
         return
 
-    print(f"{'Report File':<38} {'Extracted':<12} {'Predicted Class':<28} {'Normal %':<10} {'Hypo %':<10} {'Hyper %':<10}")
-    print("-" * 110)
+    print(f"{'Report File':<38} {'Extracted':<12} {'Predicted Class':<28} {'Normal %':<10} {'Hypo %':<10} {'Hyper %':<10} {'Uncertainty'}")
+    print("-" * 125)
 
     for pdf_path in pdf_files:
         fname = os.path.basename(pdf_path)
@@ -79,13 +79,14 @@ def test_pipeline():
         result = screen_res.json()
         pred_class = result.get("predicted_class_name", "Unknown")
         probs = result.get("probabilities", {})
+        uncert = result.get("uncertainty_score", 0.0)
         norm_p = f"{probs.get('Normal', 0)*100:.1f}%"
         hypo_p = f"{probs.get('Hypothyroid', 0)*100:.1f}%"
         hyper_p = f"{probs.get('Hyperthyroid', 0)*100:.1f}%"
 
-        print(f"{fname:<38} {measurements_found} tests     {pred_class:<28} {norm_p:<10} {hypo_p:<10} {hyper_p:<10}")
+        print(f"{fname:<38} {measurements_found} tests     {pred_class:<28} {norm_p:<10} {hypo_p:<10} {hyper_p:<10} (H={uncert:.3f})")
 
-    print("-" * 110)
+    print("-" * 125)
     print("Test execution complete!\n")
 
 

@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg-base: #090d16;
@@ -677,10 +678,15 @@
 
   <script>
     const API_BASE = "http://localhost:8000/api/v1";
+    const LAB_TABLE_NAMES = new Set(["TSH", "T3", "TT4", "FT4", "T4U", "FTI"]);
     let activeReportId = null;
     let currentMeasurements = [];
     let leaderboardChartInstance = null;
     let lossChartInstance = null;
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
 
     function switchTab(tabId) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -722,35 +728,168 @@
           body: formData
         });
 
-        if (!res.ok) throw new Error("Upload failed");
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const detail = data.detail || res.statusText || "Upload failed";
+          throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+        }
+
         activeReportId = data.report_id;
+        let measurements = Array.isArray(data.measurements) ? data.measurements : null;
 
-        // Fetch extracted values
-        const extRes = await fetch(`${API_BASE}/reports/${activeReportId}/extractions`);
-        const extData = await extRes.json();
-        currentMeasurements = extData.measurements;
-        renderMeasurementsTable(currentMeasurements);
+        if (!measurements) {
+          const extRes = await fetch(`${API_BASE}/reports/${activeReportId}/extractions`);
+          const extData = await extRes.json().catch(() => ({}));
+          measurements = Array.isArray(extData.measurements) ? extData.measurements : [];
+        }
 
-        statusEl.textContent = `Extracted ${currentMeasurements.length} measurements from ${file.name}.`;
+        if (!measurements.length) {
+          measurements = await extractPdfInBrowser(file);
+        }
+
+        applyExtractedPanel(measurements);
+        const labCount = currentMeasurements.filter(m => LAB_TABLE_NAMES.has(m.canonical_name)).length;
+        statusEl.textContent = `Extracted ${labCount} lab values from ${file.name}.`;
       } catch (err) {
+        try {
+          const localMeasurements = await extractPdfInBrowser(file);
+          if (localMeasurements.length) {
+            applyExtractedPanel(localMeasurements);
+            statusEl.textContent = `API unavailable (${err.message}). Extracted ${currentMeasurements.length} values in the browser from ${file.name}.`;
+            return;
+          }
+        } catch (localErr) {
+          console.error("Browser PDF parse failed", localErr);
+        }
         statusEl.textContent = `Extraction error: ${err.message}. Loaded sample panel for demonstration.`;
         loadSamplePanel();
       }
     }
 
+    function applyExtractedPanel(measurements) {
+      currentMeasurements = Array.isArray(measurements) ? measurements : [];
+      applyClinicalFields(currentMeasurements);
+      renderMeasurementsTable(currentMeasurements);
+    }
+
+    function applyClinicalFields(measurements) {
+      const age = measurements.find(m => m.canonical_name === "Age");
+      if (age && age.numeric_value) {
+        document.getElementById("input-age").value = age.numeric_value;
+      }
+      const sex = measurements.find(m => m.canonical_name === "Sex");
+      if (sex) {
+        const raw = String(sex.raw_value || sex.raw_test_name || "").toUpperCase();
+        document.getElementById("input-sex").value = raw.startsWith("M") || sex.numeric_value === 1 ? "M" : "F";
+      }
+      const onT4 = measurements.find(m => m.canonical_name === "On_thyroxine");
+      if (onT4) {
+        document.getElementById("input-on-thyroxine").checked = Number(onT4.numeric_value) === 1;
+      }
+    }
+
+    async function extractPdfInBrowser(file) {
+      if (!window.pdfjsLib) return [];
+      const buffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+      const pages = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const text = content.items.map(item => item.str).join(" ");
+        pages.push(text);
+      }
+      return parseLabText(pages.join("\n"));
+    }
+
+    function parseLabText(text) {
+      const haystack = (text || "").replace(/\u00a0/g, " ");
+      const results = [];
+      const seen = new Set();
+
+      const ageMatch = haystack.match(/\bAge\b\s*(?:\/\s*Sex)?[^0-9]{0,24}(\d{1,3})/i);
+      if (ageMatch) {
+        results.push(makeMeasurement("Age", "Age", parseFloat(ageMatch[1]), "years", null, "normal"));
+        seen.add("Age");
+      }
+
+      const sexMatch = haystack.match(/(?:Sex|Gender)\s*[:/]?\s*(Male|Female|\bM\b|\bF\b)/i)
+        || haystack.match(/\d{1,3}\s*Y\s*\/\s*(Male|Female)/i);
+      if (sexMatch) {
+        const sexVal = sexMatch[1].toUpperCase();
+        results.push(makeMeasurement("Sex", "Sex", sexVal.startsWith("M") ? 1 : 0, "", null, "normal", sexVal));
+        seen.add("Sex");
+      }
+
+      const tests = [
+        { canonical: "TSH", aliases: [/thyroid\s+stimulating\s+hormone/i, /\bthyrotropin\b/i, /\btsh\b/i] },
+        { canonical: "FT4", aliases: [/free\s+thyroxine(?!\s+index)/i, /\bfree\s+t4\b/i, /\bft4\b/i] },
+        { canonical: "T4U", aliases: [/t4\s+uptake/i, /thyroxine\s+uptake/i, /\bt4u\b/i] },
+        { canonical: "FTI", aliases: [/free\s+thyroxine\s+index/i, /\bfti\b/i] },
+        { canonical: "TT4", aliases: [/total\s+thyroxine/i, /\btotal\s+t4\b/i, /\btt4\b/i, /\bt4\b(?!\s*uptake)(?!u)/i] },
+        { canonical: "T3", aliases: [/triiodothyronine/i, /\btotal\s+t3\b/i, /\bt3\b/i] }
+      ];
+
+      tests.forEach(test => {
+        if (seen.has(test.canonical)) return;
+        for (const alias of test.aliases) {
+          const match = alias.exec(haystack);
+          if (!match) continue;
+          const window = haystack.slice(match.index, match.index + 220);
+          const valMatch = window.match(/(\d+(?:\.\d+)?)\s*(mIU\/L|uIU\/mL|µIU\/mL|ng\/dL|ng\/mL|ug\/dL|µg\/dL|pmol\/L|nmol\/L|ratio|index|%)?/i);
+          if (!valMatch) continue;
+          const numVal = parseFloat(valMatch[1]);
+          const unit = valMatch[2] || "standard";
+          const refMatch = window.match(/(\d+(?:\.\d+)?)\s*(?:[-–]|to)\s*(\d+(?:\.\d+)?)/i);
+          const refRange = refMatch ? { low: parseFloat(refMatch[1]), high: parseFloat(refMatch[2]) } : null;
+          let flag = "normal";
+          if (refRange) {
+            if (numVal < refRange.low) flag = "low";
+            else if (numVal > refRange.high) flag = "high";
+          }
+          results.push(makeMeasurement(test.canonical, match[0], numVal, unit, refRange, flag));
+          seen.add(test.canonical);
+          break;
+        }
+      });
+
+      return results;
+    }
+
+    function makeMeasurement(canonical, rawName, value, unit, refRange, flag, rawValue) {
+      return {
+        canonical_name: canonical,
+        raw_test_name: rawName,
+        numeric_value: value,
+        raw_value: rawValue !== undefined ? rawValue : String(value),
+        unit,
+        reference_range: refRange,
+        flag,
+        source_page: 1,
+        user_verified: true
+      };
+    }
+
     function renderMeasurementsTable(measurements) {
       const tbody = document.getElementById("measurements-body");
       tbody.innerHTML = "";
+      const rows = (measurements || []).filter(m => LAB_TABLE_NAMES.has(m.canonical_name));
 
-      measurements.forEach((m, idx) => {
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-dim); padding: 2rem;">No thyroid lab values were found in this PDF.</td></tr>`;
+        document.getElementById("verification-badge").textContent = "Needs Review";
+        document.getElementById("verification-badge").className = "badge badge-low";
+        return;
+      }
+
+      rows.forEach((m, idx) => {
         const tr = document.createElement("tr");
         const badgeClass = m.flag === "high" ? "badge-high" : (m.flag === "low" ? "badge-low" : "badge-normal");
         const refStr = m.reference_range ? `${m.reference_range.low} – ${m.reference_range.high}` : "N/A";
 
         tr.innerHTML = `
           <td><strong>${m.canonical_name}</strong><br><span style="font-size: 0.78rem; color: var(--text-dim);">${m.raw_test_name || ''}</span></td>
-          <td><input type="number" step="0.01" value="${m.numeric_value}" onchange="updateVal(${idx}, this.value)"></td>
+          <td><input type="number" step="0.01" value="${m.numeric_value}" onchange="updateVal('${m.canonical_name}', this.value)"></td>
           <td><span style="font-family: var(--font-mono); font-size: 0.85rem;">${m.unit}</span></td>
           <td><span style="font-size: 0.85rem; color: var(--text-muted);">${refStr}</span></td>
           <td><span class="badge ${badgeClass}">${m.flag || 'Normal'}</span></td>
@@ -762,9 +901,11 @@
       document.getElementById("verification-badge").className = "badge badge-normal";
     }
 
-    function updateVal(idx, val) {
-      currentMeasurements[idx].numeric_value = parseFloat(val);
-      currentMeasurements[idx].user_verified = true;
+    function updateVal(canonicalName, val) {
+      const item = currentMeasurements.find(m => m.canonical_name === canonicalName);
+      if (!item) return;
+      item.numeric_value = parseFloat(val);
+      item.user_verified = true;
     }
 
     async function executeScreening() {

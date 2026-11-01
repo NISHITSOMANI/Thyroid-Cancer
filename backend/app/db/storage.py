@@ -10,7 +10,8 @@ import uuid
 import time
 from typing import Dict, Any, List, Optional
 
-DB_PATH = "thyroscreen.db"
+_ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+DB_PATH = os.path.join(_ROOT_DIR, "thyroscreen.db")
 
 
 def get_db_connection():

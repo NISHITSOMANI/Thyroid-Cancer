@@ -44,7 +44,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -112,25 +112,14 @@ async def upload_report(file: UploadFile = File(...)):
     report_id = save_report(file.filename, file_sha256)
 
     # 2. Extract text & parse measurements
-    pages_content = extractor.extract_text_from_pdf(save_path)
-    extracted_measurements = extractor.parse_measurements(pages_content)
+    try:
+        pages_content = extractor.extract_text_from_pdf(save_path)
+        extracted_measurements = extractor.parse_measurements(pages_content)
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=f"PDF extraction failed: {exc}") from exc
 
-    # If parser didn't find anything (or scan was mock), provide guidance entries
     if not extracted_measurements:
-        extracted_measurements = [
-            {
-                "canonical_name": "TSH",
-                "raw_test_name": "Thyroid Stimulating Hormone",
-                "numeric_value": 2.1,
-                "unit": "mIU/L",
-                "reference_range": {"low": 0.4, "high": 4.0},
-                "flag": "normal",
-                "source_page": 1,
-                "evidence_snippet": "Default standard panel entry (Please confirm or edit)",
-                "parser_confidence": 0.90,
-                "user_verified": False
-            }
-        ]
+        extracted_measurements = []
 
     # 3. Persist extracted measurements
     save_measurements(report_id, extracted_measurements)
@@ -140,18 +129,17 @@ async def upload_report(file: UploadFile = File(...)):
         "filename": file.filename,
         "file_sha256": file_sha256,
         "status": "extraction_complete",
-        "measurements_found": len(extracted_measurements)
+        "measurements_found": len(extracted_measurements),
+        "measurements": extracted_measurements,
     }
 
 
 @app.get("/api/v1/reports/{report_id}/extractions")
 def get_extractions(report_id: str):
     measurements = get_measurements_for_report(report_id)
-    if not measurements:
-        raise HTTPException(status_code=404, detail="No extractions found for this report.")
     return {
         "report_id": report_id,
-        "measurements": measurements
+        "measurements": measurements or []
     }
 
 
